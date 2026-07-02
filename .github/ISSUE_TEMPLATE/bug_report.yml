@@ -1,0 +1,84 @@
+name: Bug report
+description: Report something in Hyperspekt that is broken or behaving incorrectly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Filling in the sections below helps us reproduce it quickly. Your report is forwarded to our engineering tracker automatically.
+  - type: input
+    id: version
+    attributes:
+      label: Hyperspekt version
+      description: 'Find it in the Extensions view under Hyperspekt, or run the "Hyperspekt: Show Graph Diagnostics" command.'
+      placeholder: e.g. 0.6.1
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version
+      description: Help then About (or Code then About on macOS).
+      placeholder: e.g. 1.99.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Codebase language(s)
+      description: Which language(s) were you analyzing when the bug happened?
+      multiple: true
+      options:
+        - Move
+        - Rust
+        - Go
+        - Solidity
+        - TypeScript / JavaScript
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that reliably trigger the problem.
+      placeholder: |
+        1. Open a workspace with ...
+        2. Run "Hyperspekt: Show Graph"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output channel logs
+      description: Open View then Output, pick "Hyperspekt" from the dropdown, and paste the relevant lines. Set "hyperspekt.logLevel" to "debug" in settings for more detail. This box is formatted automatically, so no backticks are needed.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images in here if the bug is visual.
+    validations:
+      required: false

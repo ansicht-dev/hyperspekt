@@ -1,0 +1,7 @@
+# Force reporters through the structured Bug / Feature forms so every report
+# carries the fields the forwarder needs. Blank issues are disabled.
+blank_issues_enabled: false
+contact_links:
+  - name: Ansicht
+    url: https://ansicht.dev
+    about: Product homepage, docs, and how to get in touch.

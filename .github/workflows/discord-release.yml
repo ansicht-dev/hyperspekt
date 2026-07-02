@@ -1,0 +1,43 @@
+# Announce every published release on this PUBLIC repo to a Discord channel in
+# the Ansicht server. The private->public release mirror creates the release
+# here, which fires this workflow, which posts to the webhook.
+#
+# Add a repo secret DISCORD_WEBHOOK_URL: create it in Discord under the target
+# channel via Edit Channel then Integrations then Webhooks then New Webhook,
+# and copy its URL. The URL is a credential, so keep it in Actions secrets only.
+#
+# Release fields are passed through the environment and the JSON payload is
+# assembled with jq so release notes are escaped correctly.
+name: discord-release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.event.release.tag_name }}
+          URL: ${{ github.event.release.html_url }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          payload=$(jq -n \
+            --arg url "$URL" \
+            --arg desc "$BODY" \
+            --arg tag "$TAG" \
+            '{
+              username: "Hyperspekt",
+              embeds: [{
+                title: ("Hyperspekt " + $tag + " is out"),
+                url: $url,
+                description: (if ($desc | length) > 4000 then ($desc[0:4000] + "...") else $desc end)
+              }]
+            }')
+          curl -sf -H "Content-Type: application/json" -X POST -d "$payload" "$WEBHOOK"

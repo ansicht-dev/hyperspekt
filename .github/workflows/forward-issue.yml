@@ -1,0 +1,56 @@
+# Forward every issue opened on this PUBLIC facade into the PRIVATE engineering
+# tracker (0xErgod/hyperspekt), keeping a link back to the public thread. The
+# private repo stays hidden; reporters only ever see this public repo.
+#
+# Cross-repo writes need a PAT — the default GITHUB_TOKEN cannot touch another
+# repo. Add a repo secret FORWARD_TOKEN: a token owned by an account with write
+# access to the private repo. Fine-grained PAT scoped to 0xErgod/hyperspekt with
+# Issues: Read and write is enough; a classic PAT with the `repo` scope works too.
+#
+# Issue title/body are passed through the environment (never interpolated into
+# the shell) so a crafted report cannot inject commands.
+name: forward-issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write # for the acknowledgement comment on this public repo
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Forward issue into private tracker
+        env:
+          GH_TOKEN: ${{ secrets.FORWARD_TOKEN }}
+          TITLE: ${{ github.event.issue.title }}
+          NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          URL: ${{ github.event.issue.html_url }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          {
+            echo "Forwarded from the public facade: $URL"
+            echo ""
+            echo "- Public issue: #$NUMBER"
+            echo "- Reporter: @$AUTHOR"
+            echo ""
+            echo "---"
+            echo ""
+            echo "$BODY"
+          } > forwarded-body.md
+          gh issue create \
+            -R 0xErgod/hyperspekt \
+            --title "[public#$NUMBER] $TITLE" \
+            --body-file forwarded-body.md
+
+      - name: Acknowledge on the public issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue comment "$NUMBER" -R "$REPO" \
+            --body "Thanks for the report. We have logged this with our engineering team and will follow up on this thread."
